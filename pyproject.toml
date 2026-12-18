@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "scan-shrink"
+version = "1.0.0"
+description = "Make scanned document images much smaller while keeping text, signatures and stamps legible and in colour."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.9"
+dependencies = ["numpy", "pillow", "pyoxipng"]
+
+[project.scripts]
+scan-shrink = "scan_shrink:main"
+
+[tool.setuptools]
+py-modules = ["scan_shrink"]
