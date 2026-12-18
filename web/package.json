@@ -2,7 +2,7 @@
   "name": "mrc-scan-compressor-web",
   "private": true,
   "version": "1.0.0",
-  "description": "mrc-scan-compressor in the browser: compress scanned documents on your own device.",
+  "description": "MRC Scan Compressor in the browser: compress scanned documents on your own device.",
   "license": "MIT",
   "type": "module",
   "engines": {

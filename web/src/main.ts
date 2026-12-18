@@ -541,7 +541,7 @@ window.addEventListener('hashchange', () =>
 
 function applyLanguage(): void {
   translatePage();
-  document.title = `mrc-scan-compressor: ${t('title')}`;
+  document.title = `MRC Scan Compressor: ${t('title')}`;
   $('lang').lang = currentLang() === 'en' ? 'bn' : 'en';
   settings.render();
   compare.relabel();

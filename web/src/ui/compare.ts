@@ -39,6 +39,17 @@ export class CompareDialog {
 
   constructor() {
     $<HTMLButtonElement>('cmp-close').addEventListener('click', () => this.dialog.close());
+    // A click outside the panel lands on the dialog itself (its backdrop):
+    // close, but only when the press started there too, so a drag that ends
+    // outside the image does not.
+    let downOnBackdrop = false;
+    this.dialog.addEventListener('pointerdown', (e) => {
+      downOnBackdrop = e.target === this.dialog;
+    });
+    this.dialog.addEventListener('click', (e) => {
+      if (downOnBackdrop && e.target === this.dialog) this.dialog.close();
+      downOnBackdrop = false;
+    });
     // Let the closing fade finish before the images go (unless it was reopened).
     this.dialog.addEventListener('close', () =>
       setTimeout(() => {

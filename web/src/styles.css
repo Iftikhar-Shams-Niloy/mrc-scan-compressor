@@ -1,4 +1,4 @@
-/* mrc-scan-compressor: frosted glass on paper, navy and signature blue, a stamp red.
+/* MRC Scan Compressor: frosted glass on paper, navy and signature blue, a stamp red.
    System fonts only. */
 :root {
   --paper: #f6f5f1;
@@ -405,10 +405,46 @@ main:focus {
   background: linear-gradient(var(--accent-soft), var(--accent-soft)), var(--glass);
 }
 
+/* Drop-zone illustration: a scanned page (text, stamp, signature) on a
+   second page, an upload badge, and a soft glow behind. */
 .drop-icon {
-  width: 48px;
-  height: 48px;
-  color: var(--accent-text);
+  width: 88px;
+  height: 88px;
+  overflow: visible;
+}
+
+.drop-icon :is(.di-back, .di-page, .di-badge, .di-arrow) {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.di-glow-in {
+  stop-color: var(--accent);
+  stop-opacity: 0.35;
+}
+
+.di-glow-out {
+  stop-color: var(--accent);
+  stop-opacity: 0;
+}
+
+.di-back {
+  fill: #c5d1e6;
+  opacity: 0.75;
+  transform: rotate(-9deg);
+}
+
+:root[data-theme='dark'] .di-back {
+  fill: #6f86ad;
+  opacity: 0.6;
+}
+
+.di-page {
+  filter: drop-shadow(0 4px 8px rgb(33 49 89 / 0.25));
+}
+
+.di-badge-ring {
+  fill: var(--surface);
 }
 
 .drop h1 {
@@ -929,17 +965,24 @@ output {
 }
 
 /* ------------------------------------------------------------------ compare dialog */
+/* A glass panel in the middle of the screen; the page behind is dimmed and blurred. */
 .compare {
-  width: 100vw;
+  width: min(1120px, 100vw - 32px);
   max-width: none;
-  height: 100vh;
-  height: 100dvh;
+  height: min(860px, 100dvh - 32px);
   max-height: none;
-  margin: 0;
+  margin: auto;
   padding: 0;
-  border: 0;
-  background: var(--paper);
+  overflow: hidden;
+  border: 1px solid var(--glass-edge);
+  border-radius: 20px;
+  background: color-mix(in srgb, var(--surface) 86%, transparent);
   color: var(--ink);
+  box-shadow:
+    0 24px 80px rgb(0 0 0 / 0.45),
+    inset 0 1px 0 rgb(255 255 255 / 0.12);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
 }
 
 .compare[open] {
@@ -948,7 +991,38 @@ output {
 }
 
 .compare::backdrop {
-  background: rgb(0 0 0 / 0.5);
+  background: rgb(8 12 22 / 0.55);
+  -webkit-backdrop-filter: blur(10px) saturate(120%);
+  backdrop-filter: blur(10px) saturate(120%);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .compare {
+    background: var(--surface);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  .compare::backdrop {
+    background: rgb(8 12 22 / 0.75);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+/* Small screens: nearly the whole screen, still with a margin to tap outside. */
+@media (max-width: 600px) {
+  .compare {
+    width: calc(100vw - 16px);
+    height: calc(100dvh - 16px);
+    border-radius: 16px;
+  }
+}
+
+/* The page behind does not scroll while the panel is open. */
+html:has(.compare[open]) {
+  overflow: hidden;
+  scrollbar-gutter: stable;
 }
 
 .compare-bar {
@@ -957,10 +1031,7 @@ output {
   align-items: center;
   justify-content: space-between;
   gap: 8px 12px;
-  padding: max(8px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) 8px
-    max(12px, env(safe-area-inset-left));
-  border-bottom: 1px solid var(--line);
-  background: var(--surface);
+  padding: 12px 12px 12px 20px;
 }
 
 .compare-bar h2 {
@@ -982,6 +1053,22 @@ output {
   display: flex;
   flex: 1;
   min-height: 0;
+  margin: 0 12px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+
+.compare-close {
+  width: 44px;
+  padding: 0;
+}
+
+.compare-close svg {
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
 }
 
 .compare-view {
@@ -1042,8 +1129,9 @@ output {
 }
 
 .compare-message {
-  margin: 0;
+  margin: 8px 12px 0;
   padding: 8px 12px;
+  border-radius: 10px;
   background: var(--warn-bg);
   color: var(--warn-ink);
 }
@@ -1054,9 +1142,7 @@ output {
 
 .compare-hint {
   margin: 0;
-  padding: 8px 12px max(8px, env(safe-area-inset-bottom));
-  border-top: 1px solid var(--line);
-  background: var(--surface);
+  padding: 10px 12px 12px;
   color: var(--muted);
   font-size: 0.85rem;
   text-align: center;
@@ -1299,7 +1385,7 @@ fieldset,
   transition: opacity 0.25s;
 }
 
-/* --- drop zone: the icon floats; dragging files over lifts the zone */
+/* --- drop zone: dragging files over lifts the zone */
 .drop {
   outline: 2px dashed transparent;
   outline-offset: -2px;
@@ -1320,26 +1406,39 @@ fieldset,
     inset 0 1px 0 rgb(255 255 255 / 0.4);
 }
 
-.drop-icon,
 .ready .drop-icon {
-  animation:
-    reveal 0.5s var(--ease-out) 140ms backwards,
-    float 3.2s ease-in-out 0.7s infinite;
+  animation: reveal 0.5s var(--ease-out) 140ms backwards;
 }
 
-.ready .drop.dragging .drop-icon {
-  animation: bob 0.6s ease-in-out infinite alternate;
+.drop-icon .di-back,
+.drop-icon .di-badge {
+  transition: transform 0.45s var(--ease-spring);
 }
 
-@keyframes float {
-  50% {
-    transform: translateY(-4px);
+/* The one idle motion: the light behind the pages breathes softly. */
+.drop-icon .di-glow {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: glow 3.6s ease-in-out infinite alternate;
+}
+
+/* Dragging files over: the pages fan out and the badge grows. */
+.drop.dragging .di-back {
+  transform: rotate(-16deg) translateX(-4px);
+}
+
+.drop.dragging .di-badge {
+  transform: scale(1.15);
+}
+
+@keyframes glow {
+  from {
+    opacity: 0.55;
+    transform: scale(0.94);
   }
-}
-
-@keyframes bob {
   to {
-    transform: translateY(-8px) scale(1.12);
+    opacity: 1;
+    transform: scale(1.06);
   }
 }
 
@@ -1572,26 +1671,49 @@ fieldset,
   }
 }
 
-/* --- compare dialog: fades and zooms in; original/result cross-fade */
+/* --- compare dialog: the panel rises and grows in while the page behind
+   dims and blurs; both reverse on close. Original/result cross-fade. */
 .compare {
   opacity: 0;
-  scale: 0.985;
+  scale: 0.94;
+  translate: 0 16px;
   transition:
-    opacity 0.28s var(--ease-out),
-    scale 0.28s var(--ease-out),
-    overlay 0.28s allow-discrete,
-    display 0.28s allow-discrete;
+    opacity 0.3s var(--ease-out),
+    scale 0.35s var(--ease-out),
+    translate 0.35s var(--ease-out),
+    overlay 0.35s allow-discrete,
+    display 0.35s allow-discrete;
 }
 
 .compare[open] {
   opacity: 1;
   scale: 1;
+  translate: 0 0;
 }
 
 @starting-style {
   .compare[open] {
     opacity: 0;
-    scale: 0.985;
+    scale: 0.94;
+    translate: 0 16px;
+  }
+}
+
+.compare::backdrop {
+  opacity: 0;
+  transition:
+    opacity 0.35s var(--ease-out),
+    overlay 0.35s allow-discrete,
+    display 0.35s allow-discrete;
+}
+
+.compare[open]::backdrop {
+  opacity: 1;
+}
+
+@starting-style {
+  .compare[open]::backdrop {
+    opacity: 0;
   }
 }
 
@@ -1693,6 +1815,7 @@ html[data-vt='to-app']::view-transition-new(page) {
   *,
   *::before,
   *::after,
+  ::backdrop,
   ::view-transition-old(*),
   ::view-transition-new(*),
   ::view-transition-group(*) {

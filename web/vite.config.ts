@@ -90,8 +90,8 @@ export default defineConfig({
       includeManifestIcons: false,
       manifest: {
         id: './',
-        name: 'mrc-scan-compressor',
-        short_name: 'mrc-scan-compressor',
+        name: 'MRC Scan Compressor',
+        short_name: 'MRC Scan',
         description:
           'Make scanned documents much smaller while keeping text, signatures and stamps readable. Works offline; your images never leave your device.',
         lang: 'en',

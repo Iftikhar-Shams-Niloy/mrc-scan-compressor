@@ -1,4 +1,4 @@
-# mrc-scan-compressor
+# MRC Scan Compressor
 
 Make scanned documents much smaller while text, signatures and stamps stay
 readable **and in colour**. Built for deeds, certificates, attested copies and ID
@@ -31,7 +31,7 @@ You don't have to install anything: the link above works in any modern browser.
 Installing adds an icon and lets the app open without the internet.
 
 **Android (Chrome).** Open the app, tap **⋮ → Install app** (or **Add to Home
-screen**). After that, **mrc-scan-compressor** also appears when you **Share**
+screen**). After that, **MRC Scan** also appears when you **Share**
 pictures from Gallery or Files: share your scans to it and they are compressed
 straight away.
 
