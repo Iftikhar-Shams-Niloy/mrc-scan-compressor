@@ -62,7 +62,7 @@ inside it.
 
 | Setting | What it does |
 |---|---|
-| **Resolution** | 10–100% with the slider, or tap 100, 90, 80, 70, 60 or 50%. Default **100%**. Below 50%, small print and stamps can become hard to read. |
+| **Resolution** | 10–100% with the slider, or tap 100, 90, 80, 70, 60 or 50%. Default **100%**. Below 35%, small print and stamps can become hard to read. |
 | **Only reduce resolution** | Shrinks the width and height only: same file type, same JPEG quality, every colour kept. Needs a resolution below 100%; Look and Colours are not used. |
 | **Look** | **Colour** (default), **Grayscale** or **Black & white**. Black & white is the smallest, but stamps and seals lose their colour. |
 | **Colours** | 2–64 colours, white paper included. Default **16**. Fewer colours make smaller files, but similar inks merge (at 8, a purple stamp may turn blue) and faint stamp text can turn grey. In Grayscale this becomes **Shades of grey**, default 8. |

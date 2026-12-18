@@ -14,8 +14,9 @@ ROOT = Path(__file__).resolve().parents[1]
 PUBLIC = ROOT / "web" / "public"
 ICONS = PUBLIC / "icons"
 
-BLUE = (31, 86, 184)
-FOLD_BLUE = (200, 213, 239)
+NAVY = (33, 49, 89)
+BLUE = (61, 96, 152)
+FOLD_BLUE = (197, 209, 230)
 INK = (28, 35, 48)
 RED = (192, 57, 43)
 WHITE = (255, 255, 255)
@@ -77,12 +78,12 @@ def svg_path(poly):
 def svg():
     page = svg_path(PAGE)
     return f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="14" fill="#1f56b8"/>
+  <rect width="64" height="64" rx="14" fill="#213159"/>
   <clipPath id="logo-page"><path d="{page}"/></clipPath>
   <path d="{page}" fill="#fff"/>
-  <path d="{svg_path(FOLD)}" fill="#c8d5ef" clip-path="url(#logo-page)"/>
+  <path d="{svg_path(FOLD)}" fill="#c5d1e6" clip-path="url(#logo-page)"/>
   <path d="M23 25h15M23 32h20M23 39h12" stroke="#1c2330" stroke-width="3.2" stroke-linecap="round"/>
-  <path d="M22 48c2.5-3.5 4.5-3.5 5 0s3-3.5 5.5-1.5" fill="none" stroke="#1f56b8" stroke-width="2.6" stroke-linecap="round"/>
+  <path d="M22 48c2.5-3.5 4.5-3.5 5 0s3-3.5 5.5-1.5" fill="none" stroke="#3d6098" stroke-width="2.6" stroke-linecap="round"/>
   <circle cx="41" cy="47" r="4.6" fill="none" stroke="#c0392b" stroke-width="2.4"/>
 </svg>
 """
@@ -116,9 +117,9 @@ def render(size, *, full_bleed, content_scale=1.0):
     d = ImageDraw.Draw(img)
     unit = big / 64
     if full_bleed:
-        d.rectangle((0, 0, big, big), fill=BLUE)
+        d.rectangle((0, 0, big, big), fill=NAVY)
     else:
-        d.rounded_rectangle((0, 0, big - 1, big - 1), radius=14 * unit, fill=BLUE)
+        d.rounded_rectangle((0, 0, big - 1, big - 1), radius=14 * unit, fill=NAVY)
 
     def p(x, y):
         c = 32

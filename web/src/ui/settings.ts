@@ -191,7 +191,7 @@ export class SettingsPanel {
       b.textContent = `${num(Number(b.dataset.scale))}%`;
       b.setAttribute('aria-pressed', String(Number(b.dataset.scale) === s.scale));
     }
-    this.warning.hidden = s.scale >= 50;
+    this.warning.hidden = s.scale >= 35;
 
     // Remembered while at 100%, but shown off: it only means something below 100%.
     this.resizeOnly.checked = resize;

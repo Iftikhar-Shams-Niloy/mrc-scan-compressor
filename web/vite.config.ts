@@ -7,7 +7,7 @@ const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 
   version: string;
 };
 
-const THEME = '#1f56b8';
+const THEME = '#213159';
 const PAPER = '#f6f5f1';
 
 /**

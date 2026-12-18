@@ -1,21 +1,33 @@
-/* mrc-scan-compressor: paper, ink, a signature blue and a stamp red. System fonts only. */
+/* mrc-scan-compressor: frosted glass on paper, navy and signature blue, a stamp red.
+   System fonts only. */
 :root {
   --paper: #f6f5f1;
   --surface: #ffffff;
   --ink: #1c2330;
   --muted: #555e6c;
   --line: #d6d2c6;
-  --accent: #1f56b8;
-  --accent-strong: #163f88;
+  --accent: #3d6098;
+  --accent-strong: #213159;
   --accent-ink: #ffffff;
-  --accent-soft: #e5ecf8;
+  --accent-soft: rgb(61 96 152 / 0.12);
+  --accent-text: #3d6098;
+  --accent-text-strong: #213159;
   --stamp: #b3261e;
   --ok: #1a6b41;
   --warn-bg: #fff4d6;
   --warn-ink: #5f4300;
   --view-bg: #d9d7d0;
-  --radius: 12px;
-  --shadow: 0 1px 2px rgb(0 0 0 / 0.06), 0 4px 12px rgb(0 0 0 / 0.05);
+  --radius: 16px;
+  /* Glass: see-through panels that blur the glows behind them. */
+  --glass: rgb(255 255 255 / 0.58);
+  --glass-control: rgb(255 255 255 / 0.66);
+  --glass-edge: rgb(255 255 255 / 0.75);
+  --control-edge: rgb(33 49 89 / 0.16);
+  --glass-blur: blur(18px) saturate(160%);
+  --glow-1: rgb(61 96 152 / 0.24);
+  --glow-2: rgb(33 49 89 / 0.16);
+  --shadow: 0 8px 32px rgb(33 49 89 / 0.1), inset 0 1px 0 rgb(255 255 255 / 0.6);
+  --shadow-accent: 0 4px 16px rgb(61 96 152 / 0.35);
   --font:
     system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', 'Noto Sans Bengali', 'Nirmala UI',
     'Kohinoor Bangla', 'Bangla Sangam MN', 'Vrinda', sans-serif;
@@ -29,16 +41,45 @@
     --ink: #e9e7e2;
     --muted: #a7afbb;
     --line: #353c47;
-    --accent: #84aaff;
-    --accent-strong: #a9c3ff;
-    --accent-ink: #0c1422;
-    --accent-soft: #1d2940;
+    --accent: #3d6098;
+    --accent-strong: #213159;
+    --accent-ink: #ffffff;
+    --accent-soft: rgb(61 96 152 / 0.3);
+    --accent-text: #a9bfe3;
+    --accent-text-strong: #c9d6ee;
     --stamp: #ff9289;
     --ok: #7dd3a2;
     --warn-bg: #3a3014;
     --warn-ink: #f3dc9a;
     --view-bg: #2a2e35;
-    --shadow: none;
+    --glass: rgb(27 31 37 / 0.55);
+    --glass-control: rgb(255 255 255 / 0.06);
+    --glass-edge: rgb(255 255 255 / 0.1);
+    --control-edge: rgb(255 255 255 / 0.14);
+    --glow-1: rgb(61 96 152 / 0.3);
+    --glow-2: rgb(33 49 89 / 0.55);
+    --shadow: 0 8px 32px rgb(0 0 0 / 0.35), inset 0 1px 0 rgb(255 255 255 / 0.06);
+    --shadow-accent: 0 4px 16px rgb(0 0 0 / 0.4);
+  }
+}
+
+/* Solid panels where blur is missing or the user asked for less transparency. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :root {
+    --glass: var(--surface);
+    --glass-control: var(--surface);
+    --glass-edge: var(--line);
+    --control-edge: var(--line);
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  :root {
+    --glass: var(--surface);
+    --glass-control: var(--surface);
+    --glass-edge: var(--line);
+    --control-edge: var(--line);
+    --glass-blur: none;
   }
 }
 
@@ -68,16 +109,41 @@ body {
   background: var(--paper);
 }
 
+/* The page colour stays; two soft glows behind it give the glass something to blur. */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(42rem 42rem at 8% -8%, var(--glow-1), transparent 70%),
+    radial-gradient(38rem 38rem at 100% 38%, var(--glow-2), transparent 70%),
+    radial-gradient(30rem 30rem at 20% 105%, var(--glow-1), transparent 70%);
+  pointer-events: none;
+}
+
+.privacy,
+.notice,
+.drop,
+.settings,
+.entry {
+  border: 1px solid var(--glass-edge);
+  background: var(--glass);
+  box-shadow: var(--shadow);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+}
+
 :lang(bn) {
   line-height: 1.7;
 }
 
 a {
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 :focus-visible {
-  outline: 3px solid var(--accent);
+  outline: 3px solid var(--accent-text);
   outline-offset: 2px;
 }
 
@@ -167,7 +233,7 @@ main:focus {
   margin: 0 0 16px;
   padding: 10px 14px;
   border-radius: var(--radius);
-  background: var(--accent-soft);
+  background: linear-gradient(var(--accent-soft), var(--accent-soft)), var(--glass);
   font-weight: 500;
 }
 
@@ -194,10 +260,7 @@ main:focus {
   align-items: center;
   gap: 8px 10px;
   padding: 10px 14px;
-  border: 1px solid var(--line);
   border-radius: var(--radius);
-  background: var(--surface);
-  box-shadow: var(--shadow);
 }
 
 .notice p {
@@ -213,9 +276,9 @@ main:focus {
   gap: 6px;
   min-height: 48px;
   padding: 10px 20px;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  background: var(--surface);
+  border: 1px solid var(--control-edge);
+  border-radius: 12px;
+  background: var(--glass-control);
   color: var(--ink);
   font: inherit;
   font-weight: 600;
@@ -223,6 +286,12 @@ main:focus {
   text-align: center;
   text-decoration: none;
   cursor: pointer;
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  transition:
+    background-color 0.15s,
+    border-color 0.15s,
+    box-shadow 0.15s;
 }
 
 .button:hover {
@@ -233,6 +302,9 @@ main:focus {
   border-color: var(--accent);
   background: var(--accent);
   color: var(--accent-ink);
+  box-shadow:
+    var(--shadow-accent),
+    inset 0 1px 0 rgb(255 255 255 / 0.22);
 }
 
 .button.primary:hover {
@@ -249,11 +321,14 @@ main:focus {
 .button.quiet {
   border-color: transparent;
   background: transparent;
-  color: var(--accent);
+  color: var(--accent-text);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }
 
 .button.quiet:hover {
-  border-color: var(--line);
+  border-color: var(--control-edge);
+  background: var(--glass-control);
 }
 
 .button:disabled {
@@ -264,9 +339,7 @@ main:focus {
 /* ------------------------------------------------------------------ drop zone */
 .drop {
   padding: 28px 20px 24px;
-  border: 2px dashed var(--line);
-  border-radius: 16px;
-  background: var(--surface);
+  border-radius: 20px;
   text-align: center;
   transition:
     border-color 0.15s,
@@ -274,14 +347,14 @@ main:focus {
 }
 
 .drop.dragging {
-  border-color: var(--accent);
-  background: var(--accent-soft);
+  border: 2px dashed var(--accent);
+  background: linear-gradient(var(--accent-soft), var(--accent-soft)), var(--glass);
 }
 
 .drop-icon {
   width: 48px;
   height: 48px;
-  color: var(--accent);
+  color: var(--accent-text);
 }
 
 .drop h1 {
@@ -329,9 +402,7 @@ main:focus {
 /* ------------------------------------------------------------------ settings */
 .settings {
   margin-top: 16px;
-  border: 1px solid var(--line);
   border-radius: var(--radius);
-  background: var(--surface);
 }
 
 .settings summary {
@@ -399,9 +470,9 @@ fieldset:disabled,
   display: inline-flex;
   flex-wrap: wrap;
   overflow: hidden;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  background: var(--surface);
+  border: 1px solid var(--control-edge);
+  border-radius: 12px;
+  background: var(--glass-control);
 }
 
 .segmented label {
@@ -410,7 +481,7 @@ fieldset:disabled,
 
 .segmented label + label,
 .segmented button + button {
-  border-left: 1px solid var(--line);
+  border-left: 1px solid var(--control-edge);
 }
 
 .segmented input {
@@ -435,7 +506,7 @@ fieldset:disabled,
 }
 
 .segmented input:focus-visible + span {
-  outline: 3px solid var(--accent);
+  outline: 3px solid var(--accent-text);
   outline-offset: -5px;
 }
 
@@ -496,9 +567,9 @@ output {
   min-width: 52px;
   min-height: 40px;
   padding: 4px 14px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--control-edge);
   border-radius: 999px;
-  background: var(--surface);
+  background: var(--glass-control);
   color: inherit;
   font: inherit;
   cursor: pointer;
@@ -507,7 +578,7 @@ output {
 .chip[aria-pressed='true'] {
   border-color: var(--accent);
   background: var(--accent-soft);
-  color: var(--accent-strong);
+  color: var(--accent-text-strong);
   font-weight: 600;
 }
 
@@ -578,7 +649,7 @@ output {
 }
 
 .switch input:focus-visible + .switch-track {
-  outline: 3px solid var(--accent);
+  outline: 3px solid var(--accent-text);
   outline-offset: 2px;
 }
 
@@ -635,9 +706,7 @@ output {
   align-items: center;
   gap: 8px 14px;
   padding: 12px;
-  border: 1px solid var(--line);
   border-radius: var(--radius);
-  background: var(--surface);
 }
 
 .entry[data-state='error'] {
@@ -659,8 +728,8 @@ output {
   width: 64px;
   height: 84px;
   overflow: hidden;
-  border: 1px solid var(--line);
-  border-radius: 6px;
+  border: 1px solid var(--control-edge);
+  border-radius: 8px;
   background: var(--paper);
 }
 
