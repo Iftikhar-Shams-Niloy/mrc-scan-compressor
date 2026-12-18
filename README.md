@@ -115,6 +115,9 @@ Then run `scan-shrink` in a folder of scans. Options and examples are in
 
 ## Contributing
 
+Fork the repository, branch from `dev` and open a pull request into `dev`. Only
+the maintainer approves and merges. [CONTRIBUTING.md](CONTRIBUTING.md) has the steps.
+
 | Folder            | What's in it                                                                                                                                                                |
 | ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `web/`            | The app: Vite and TypeScript, no framework. `web/src/core/` is the algorithm and has no browser dependencies.                                                               |

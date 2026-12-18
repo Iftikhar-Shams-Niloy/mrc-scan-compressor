@@ -1,0 +1,30 @@
+# Contributors open pull requests into dev, never into main. If someone other
+# than the owner opens (or retargets) a pull request into main, this moves it to
+# dev and leaves a comment explaining why.
+#
+# pull_request_target runs this file from main with a token that can edit the
+# pull request, even when it comes from a fork. That is safe here because the
+# job never checks out or runs the pull request's code.
+name: Pull requests go to dev
+
+on:
+  pull_request_target:
+    types: [opened, reopened, edited]
+    branches: [main]
+
+permissions:
+  pull-requests: write
+
+jobs:
+  retarget:
+    if: github.event.pull_request.user.login != github.repository_owner
+    runs-on: ubuntu-latest
+    steps:
+      - name: Move the pull request to dev
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          gh pr edit "$PR" --repo "$REPO" --base dev
+          gh pr comment "$PR" --repo "$REPO" --body "Thanks for the pull request! Contributions go into \`dev\`, not \`main\`, so I've moved this one to \`dev\`. If GitHub now shows conflicts, update your branch from \`dev\`. See [CONTRIBUTING.md]($GITHUB_SERVER_URL/$REPO/blob/main/CONTRIBUTING.md) for the details."
