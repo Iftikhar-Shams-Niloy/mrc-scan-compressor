@@ -1,0 +1,10 @@
+{
+  "//": "src/core must run anywhere (worker, page, Node tests): no DOM types allowed.",
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "lib": ["ES2023"],
+    "types": []
+  },
+  "include": ["src/core"],
+  "exclude": []
+}

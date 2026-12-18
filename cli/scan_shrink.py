@@ -139,8 +139,8 @@ def save_png(img, dst, dpi):
 
 
 # --------------------------------------------------------------------------- palette mode
-def palette_compress(src, dst, colors=16, mode="color", scale=1.0):
-    """Paper -> white, ink -> a small colour-preserving palette, saved as PNG."""
+def prepare(src, scale=1.0):
+    """Open, turn upright, put transparency on white and resize: (RGB image, dpi)."""
     im, info = open_image(src)
     dpi = info.get("dpi")
     if im.mode in ("RGBA", "LA", "P", "PA"):        # transparent areas -> white paper
@@ -151,22 +151,41 @@ def palette_compress(src, dst, colors=16, mode="color", scale=1.0):
     img = scaled(im.convert("RGB"), scale)
     if dpi and scale != 1:
         dpi = tuple(d * scale for d in dpi)
+    return img, dpi
 
+
+def palette_compress(src, dst, colors=16, mode="color", scale=1.0, stats=None):
+    """Paper -> white, ink -> a small colour-preserving palette, saved as PNG.
+
+    If a dict is passed as stats, it is filled with numbers about the image
+    (used by tools/reference.py to check the web app against this reference)."""
+    img, dpi = prepare(src, scale)
+    out, info = quantise(img, colors, mode)
+    if stats is not None:
+        stats.update(info)
+    save_png(out, dst, dpi)
+    return "black and white" if mode == "bw" else f"{info['palette_size']} colours"
+
+
+def quantise(img, colors=16, mode="color"):
+    """The algorithm itself: RGB image -> (palette or 1-bit image, stats)."""
     rgb = np.asarray(img, dtype=np.float32) / 255.0
     hsv = np.asarray(img.convert("HSV"), dtype=np.float32) / 255.0
     v, s = hsv[..., 2], hsv[..., 1]
     paper = v >= np.percentile(v, 50)                 # >= so pure-white paper still counts
     paper_v, paper_s = np.median(v[paper]), np.median(s[paper])
     ink = ((paper_v - v) > 0.16) | ((s - paper_s) > 0.22)
+    stats = {"width": img.width, "height": img.height, "ink_fraction": float(ink.mean())}
 
     if mode == "bw":                                  # 1 bit per pixel
-        save_png(Image.fromarray(np.where(ink, 0, 255).astype(np.uint8)).convert("1"), dst, dpi)
-        return "black and white"
+        stats.update(palette_size=2, coloured_fraction=0.0)
+        return Image.fromarray(np.where(ink, 0, 255).astype(np.uint8)).convert("1"), stats
     if not ink.any():
         ink[0, 0] = True                              # blank page: keep the maths happy
 
     lab = rgb_to_lab(rgb[ink])
     coloured = (np.hypot(lab[:, 1], lab[:, 2]) >= 14) if mode == "color" else np.zeros(len(lab), bool)
+    stats["coloured_fraction"] = float(coloured.mean())  # share of the ink that is coloured
     n_ink = colors - 1                                # one entry is the white paper
     if not coloured.any():
         n_grey, n_col = n_ink, 0
@@ -198,8 +217,8 @@ def palette_compress(src, dst, colors=16, mode="color", scale=1.0):
     out_idx[ink] = labels
     out = Image.fromarray(out_idx, "P")
     out.putpalette(palette.flatten().tolist())
-    save_png(out, dst, dpi)
-    return f"{len(palette)} colours"
+    stats["palette_size"] = len(palette)
+    return out, stats
 
 
 # --------------------------------------------------------------------------- resize-only mode

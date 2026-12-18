@@ -11,8 +11,14 @@ license = "MIT"
 requires-python = ">=3.9"
 dependencies = ["numpy", "pillow", "pyoxipng"]
 
+[project.optional-dependencies]
+test = ["pytest"]
+
 [project.scripts]
 scan-shrink = "scan_shrink:main"
 
 [tool.setuptools]
 py-modules = ["scan_shrink"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

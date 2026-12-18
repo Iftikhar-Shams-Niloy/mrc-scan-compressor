@@ -1,0 +1,36 @@
+# Pushing a tag such as v1.0.0 builds scan-shrink.exe (the command-line tool as a
+# single Windows program, no Python needed) and attaches it to that release.
+name: Windows program
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  exe:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - run: python -m pip install ./cli pyinstaller
+      - run: pyinstaller --onefile --name scan-shrink cli/scan_shrink.py
+
+      - name: Smoke test
+        shell: pwsh
+        run: |
+          ./dist/scan-shrink.exe --help
+          if ($LASTEXITCODE -ne 0) { throw "--help failed" }
+          # A real run proves NumPy, Pillow and oxipng made it into the bundle.
+          ./dist/scan-shrink.exe tests/fixtures/deed_white.jpg
+          if ($LASTEXITCODE -ne 0) { throw "compression failed" }
+          if (-not (Test-Path tests/fixtures/compressed/deed_white.png)) { throw "no output" }
+
+      - uses: softprops/action-gh-release@v3
+        with:
+          files: dist/scan-shrink.exe
+          fail_on_unmatched_files: true

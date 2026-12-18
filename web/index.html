@@ -1,0 +1,480 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>mrc-scan-compressor: make scanned documents small</title>
+    <meta
+      name="description"
+      content="Make scanned documents much smaller while keeping text, signatures and stamps readable and in colour. Works in your browser, offline; your images never leave your device."
+    />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" content="#1f56b8" />
+    <meta name="referrer" content="no-referrer" />
+    <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="favicon.ico" sizes="32x32" />
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="mrc-scan-compressor" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <script type="module" src="/src/main.ts"></script>
+  </head>
+  <body>
+    <a class="skip" href="#main" data-i18n="skip">Skip to content</a>
+
+    <header class="top">
+      <a class="brand" href="#">
+        <svg class="logo" viewBox="0 0 64 64" aria-hidden="true">
+          <rect width="64" height="64" rx="14" fill="#1f56b8" />
+          <path d="M17 9h21l11 11v35H17z" fill="#fff" />
+          <path d="M38 9v11h11z" fill="#c8d5ef" />
+          <path
+            d="M23 25h15M23 32h20M23 39h12"
+            stroke="#1c2330"
+            stroke-width="3.2"
+            stroke-linecap="round"
+          />
+          <path
+            d="M22 48c2.5-3.5 4.5-3.5 5 0s3-3.5 5.5-1.5"
+            fill="none"
+            stroke="#1f56b8"
+            stroke-width="2.6"
+            stroke-linecap="round"
+          />
+          <circle cx="41" cy="47" r="4.6" fill="none" stroke="#c0392b" stroke-width="2.4" />
+        </svg>
+        <span>mrc-scan-compressor</span>
+      </a>
+      <nav class="top-actions">
+        <a id="how-link" href="#how" data-i18n="how">How it works</a>
+        <button id="install" type="button" class="button small" hidden data-i18n="install">
+          Install app
+        </button>
+        <button
+          id="lang"
+          type="button"
+          class="button small quiet"
+          lang="bn"
+          data-i18n="lang_switch"
+          data-i18n-attr="aria-label:lang_switch_label"
+        >
+          বাংলা
+        </button>
+      </nav>
+    </header>
+
+    <main id="main" tabindex="-1">
+      <p class="privacy">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path
+            d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5l-8-3Zm-1.2 13.6-3.5-3.5 1.4-1.4 2.1 2.1 4.7-4.7 1.4 1.4-6.1 6.1Z"
+          />
+        </svg>
+        <span data-i18n="privacy">Your images never leave this device. Works offline.</span>
+      </p>
+
+      <div id="notices" class="notices" aria-live="polite"></div>
+
+      <section id="app" aria-labelledby="drop-title">
+        <div id="drop" class="drop">
+          <svg class="drop-icon" viewBox="0 0 48 48" aria-hidden="true">
+            <path d="M12 4h17l9 9v31H12z" fill="none" stroke="currentColor" stroke-width="2.5" />
+            <path d="M29 4v9h9" fill="none" stroke="currentColor" stroke-width="2.5" />
+            <path d="M25 37V21m-6 6 6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.5" />
+          </svg>
+          <h1 id="drop-title" data-i18n="drop_title">Make scanned documents small</h1>
+          <p class="tagline" data-i18n="tagline">
+            Text, signatures and stamps stay readable and in colour.
+          </p>
+          <p class="drop-only" data-i18n="drop_here">Drop images or a folder here, or:</p>
+          <div class="pick">
+            <button
+              id="choose-images"
+              type="button"
+              class="button primary"
+              data-i18n="choose_images"
+            >
+              Choose images
+            </button>
+            <input
+              id="pick-files"
+              type="file"
+              multiple
+              hidden
+              accept="image/*,.jpg,.jpeg,.png,.webp,.bmp,.heic,.heif,.avif,.tif,.tiff"
+            />
+            <button id="pick-folder" type="button" class="button" hidden data-i18n="choose_folder">
+              Choose folder
+            </button>
+          </div>
+          <p class="hint" data-i18n="drop_hint">
+            JPG, PNG, WEBP, BMP or HEIC. Your originals are never changed.
+          </p>
+          <p id="folder-hint" class="hint" hidden data-i18n="folder_hint"></p>
+        </div>
+
+        <details id="settings" class="settings">
+          <summary>
+            <span
+              ><span data-i18n="settings">Settings</span>:
+              <span id="settings-summary" class="summary-value"></span
+            ></span>
+          </summary>
+          <form id="settings-form" class="settings-form" novalidate>
+            <fieldset id="look" class="field">
+              <legend data-i18n="look">Look</legend>
+              <div class="segmented">
+                <label>
+                  <input type="radio" name="mode" value="color" />
+                  <span data-i18n="mode_color">Colour</span>
+                </label>
+                <label>
+                  <input type="radio" name="mode" value="gray" />
+                  <span data-i18n="mode_gray">Grayscale</span>
+                </label>
+                <label>
+                  <input type="radio" name="mode" value="bw" />
+                  <span data-i18n="mode_bw">Black &amp; white</span>
+                </label>
+              </div>
+            </fieldset>
+
+            <div id="colors-field" class="field">
+              <label for="colors" id="colors-label">Colours</label>
+              <div class="range-row">
+                <input
+                  id="colors"
+                  type="range"
+                  min="2"
+                  max="64"
+                  step="1"
+                  aria-describedby="colors-help"
+                />
+                <output id="colors-out" for="colors"></output>
+              </div>
+              <div class="presets" role="group" data-i18n-attr="aria-label:presets">
+                <button type="button" class="chip" data-preset="8">8</button>
+                <button type="button" class="chip" data-preset="16">16</button>
+                <button type="button" class="chip" data-preset="24">24</button>
+                <button type="button" class="chip" data-preset="32">32</button>
+              </div>
+              <p id="colors-help" class="help" data-i18n="colors_help"></p>
+            </div>
+
+            <div class="field">
+              <label for="scale" data-i18n="resolution">Resolution</label>
+              <div class="scale-row">
+                <select id="scale"></select>
+                <span id="custom-wrap" class="custom-wrap" hidden>
+                  <input
+                    id="scale-custom"
+                    type="number"
+                    min="10"
+                    max="100"
+                    step="1"
+                    inputmode="numeric"
+                    data-i18n-attr="aria-label:custom_percent"
+                  />
+                  <span aria-hidden="true">%</span>
+                </span>
+              </div>
+              <p id="scale-warning" class="warning" hidden>
+                <span aria-hidden="true">⚠</span> <span data-i18n="warn_small"></span>
+              </p>
+            </div>
+
+            <div class="field">
+              <label class="switch">
+                <input
+                  id="resize-only"
+                  type="checkbox"
+                  role="switch"
+                  aria-describedby="resize-only-help"
+                />
+                <span class="switch-track" aria-hidden="true"></span>
+                <span data-i18n="resize_only">Only reduce resolution</span>
+              </label>
+              <p id="resize-only-help" class="help"></p>
+            </div>
+          </form>
+        </details>
+
+        <section id="results" class="results" hidden aria-labelledby="results-title">
+          <div class="results-head">
+            <h2 id="results-title" data-i18n="results">Results</h2>
+            <div class="results-actions">
+              <button id="redo" type="button" class="button small" hidden data-i18n="redo"></button>
+              <button
+                id="save-all"
+                type="button"
+                class="button small primary"
+                data-i18n="save_all"
+              ></button>
+              <button
+                id="clear"
+                type="button"
+                class="button small quiet"
+                data-i18n="clear"
+              ></button>
+            </div>
+          </div>
+          <p id="total" class="total" role="status"></p>
+          <ul id="list" class="list"></ul>
+        </section>
+      </section>
+
+      <section id="how" class="how" hidden>
+        <p><a href="#" class="back" data-i18n="back">Back to the app</a></p>
+
+        <div data-lang="en" lang="en">
+          <h1 id="how-title-en" tabindex="-1">How it works</h1>
+          <p>
+            mrc-scan-compressor makes photos and scans of documents (deeds, certificates, letters,
+            forms) much smaller, often a fifth of the size or less, while keeping text, signatures
+            and stamps readable and in colour.
+          </p>
+          <ol class="steps">
+            <li>
+              <strong>The paper becomes white.</strong> It finds the paper colour and turns paper
+              texture, specks and show-through into clean white.
+            </li>
+            <li>
+              <strong>The ink is sorted.</strong> Black and grey text is separated from coloured
+              ink: blue signatures, red and purple stamps.
+            </li>
+            <li>
+              <strong>Each kind of ink gets its own colours.</strong> A small palette is picked for
+              each group separately, so a small blue signature is not swallowed by thousands of
+              black letters.
+            </li>
+            <li>
+              <strong>It is saved as a compact PNG</strong> with only those few colours, then
+              optimised without any further loss.
+            </li>
+          </ol>
+
+          <h2>Private by design</h2>
+          <p>
+            Everything happens in your browser, on your device. Your images are never uploaded:
+            there is no server to upload them to. After the first visit the app works without
+            internet.
+          </p>
+
+          <h2>Settings</h2>
+          <dl class="options">
+            <dt>Colour, Grayscale, Black &amp; white</dt>
+            <dd>
+              Colour keeps coloured ink. Grayscale is smaller when colour does not matter. Black
+              &amp; white is the smallest, for plain typed or printed text.
+            </dd>
+            <dt>Colours</dt>
+            <dd>
+              How many colours (or shades of grey) to keep, counting the white paper. 16 suits most
+              documents; 8 is smaller; 24 to 32 help with faint stamps or many ink colours.
+            </dd>
+            <dt>Resolution</dt>
+            <dd>
+              Also reduces the pixel size. 70 to 80% is usually fine for phone photos of A4 pages.
+              Below 50%, small print and stamps may become hard to read.
+            </dd>
+            <dt>Only reduce resolution</dt>
+            <dd>
+              Leaves the colours and the file type alone (a JPEG stays a JPEG) and only makes the
+              image smaller. Use this for photos of people or places.
+            </dd>
+          </dl>
+
+          <h2>Install it</h2>
+          <ul>
+            <li>
+              <strong>Android (Chrome):</strong> tap <em>Install app</em> at the top, or the browser
+              menu ⋮ → <em>Install app</em>. After that you can share photos from the gallery
+              straight to mrc-scan-compressor.
+            </li>
+            <li>
+              <strong>iPhone and iPad (Safari):</strong> tap Share → <em>Add to Home Screen</em>.
+              iPhone does not let web apps receive shared photos, so use <em>Choose images</em>;
+              results are saved through the share sheet (<em>Save to Files</em> or
+              <em>Save Image</em>).
+            </li>
+            <li>
+              <strong>Windows, Mac, Linux (Chrome or Edge):</strong> use the install icon in the
+              address bar, or <em>Install app</em> at the top. <em>Choose folder</em> works like the
+              command-line tool: results go into a “compressed” folder inside it.
+            </li>
+          </ul>
+
+          <h2>Limits</h2>
+          <ul>
+            <li>
+              It is made for documents. Photos of people or places will look posterised; use
+              <em>Only reduce resolution</em> for those.
+            </li>
+            <li>Browsers cannot open TIFF or PDF files. The Windows program reads TIFF.</li>
+            <li>
+              HEIC photos open in Safari only. Elsewhere, set the iPhone camera to “Most Compatible”
+              so it saves JPEG.
+            </li>
+            <li>Very large images (over about 50 megapixels) can run out of memory on phones.</li>
+          </ul>
+
+          <p>
+            mrc-scan-compressor is free and open source. The same compression also comes as a
+            command-line tool, <code>scan-shrink</code>, and a Windows program:
+            <a href="https://github.com/Iftikhar-Shams-Niloy/mrc-scan-compressor"
+              >source code and downloads on GitHub</a
+            >.
+          </p>
+        </div>
+
+        <div data-lang="bn" lang="bn" hidden>
+          <h1 id="how-title-bn" tabindex="-1">কীভাবে কাজ করে</h1>
+          <p>
+            mrc-scan-compressor কাগজপত্রের (দলিল, সনদ, চিঠি, ফর্ম) ছবি ও স্ক্যান অনেক ছোট করে, প্রায়ই পাঁচ
+            ভাগের এক ভাগ বা তারও কম, অথচ লেখা, সই আর সিল স্পষ্ট ও রঙিন থাকে।
+          </p>
+          <ol class="steps">
+            <li>
+              <strong>কাগজ সাদা হয়।</strong> কাগজের রং খুঁজে বের করে কাগজের দাগ, ছিটে আর উল্টো পাশের
+              ছাপ পরিষ্কার সাদা করে দেয়।
+            </li>
+            <li>
+              <strong>কালি আলাদা করা হয়।</strong> কালো ও ধূসর লেখা আলাদা করা হয় রঙিন কালি থেকে: নীল
+              সই, লাল ও বেগুনি সিল।
+            </li>
+            <li>
+              <strong>প্রতিটি কালির জন্য আলাদা রং।</strong> প্রতিটি দলের জন্য আলাদা ছোট রঙের তালিকা
+              বাছাই করা হয়, যাতে হাজার হাজার কালো অক্ষরের ভিড়ে ছোট একটি নীল সই হারিয়ে না যায়।
+            </li>
+            <li>
+              <strong>ছোট PNG হিসেবে সেভ হয়</strong>, শুধু ওই কয়েকটি রং নিয়ে; তারপর আর কোনো মান না
+              হারিয়ে আরও ছোট করা হয়।
+            </li>
+          </ol>
+
+          <h2>শুরু থেকেই গোপনীয়</h2>
+          <p>
+            সব কাজ হয় আপনার ব্রাউজারে, আপনার ডিভাইসেই। আপনার ছবি কখনো আপলোড হয় না: আপলোড করার মতো
+            কোনো সার্ভারই নেই। প্রথমবার খোলার পর অ্যাপটি ইন্টারনেট ছাড়াও চলে।
+          </p>
+
+          <h2>সেটিংস</h2>
+          <dl class="options">
+            <dt>রঙিন, ধূসর, সাদা-কালো</dt>
+            <dd>
+              রঙিন রাখলে রঙিন কালি থাকে। রং দরকার না হলে ধূসর বেছে নিন, ফাইল আরও ছোট হবে। সাদা-কালো
+              সবচেয়ে ছোট, সাধারণ টাইপ করা বা ছাপা লেখার জন্য।
+            </dd>
+            <dt>রঙের সংখ্যা</dt>
+            <dd>
+              কয়টি রং (বা ধূসরের ধাপ) রাখা হবে, সাদা কাগজসহ। বেশিরভাগ কাগজের জন্য ১৬ ঠিক আছে; ৮ দিলে
+              ফাইল আরও ছোট হয়; হালকা সিল বা অনেক রঙের কালি থাকলে ২৪ থেকে ৩২ কাজে আসে।
+            </dd>
+            <dt>রেজোলিউশন</dt>
+            <dd>
+              ছবির পিক্সেল-মাপও কমায়। A4 পাতার মোবাইল ছবির জন্য সাধারণত ৭০ থেকে ৮০% যথেষ্ট। ৫০%-এর নিচে
+              ছোট লেখা ও সিল পড়তে কষ্ট হতে পারে।
+            </dd>
+            <dt>শুধু রেজোলিউশন কমান</dt>
+            <dd>
+              রং আর ফাইলের ধরন যেমন আছে তেমন রাখে (JPEG থাকে JPEG), শুধু ছবিটা ছোট করে। মানুষ বা জায়গার
+              ছবির জন্য এটি ব্যবহার করুন।
+            </dd>
+          </dl>
+
+          <h2>ইনস্টল করুন</h2>
+          <ul>
+            <li>
+              <strong>Android (Chrome):</strong> ওপরে <em>অ্যাপ ইনস্টল করুন</em> চাপুন, অথবা ব্রাউজার মেনু
+              ⋮ → <em>Install app</em>। এরপর গ্যালারি থেকে ছবি সরাসরি mrc-scan-compressor-এ শেয়ার
+              করতে পারবেন।
+            </li>
+            <li>
+              <strong>iPhone ও iPad (Safari):</strong> Share → <em>Add to Home Screen</em> চাপুন।
+              iPhone-এ ওয়েব অ্যাপে ছবি শেয়ার করা যায় না, তাই <em>ছবি বেছে নিন</em> ব্যবহার করুন; ফলাফল
+              সেভ হয় শেয়ার মেনু দিয়ে (<em>Save to Files</em> বা <em>Save Image</em>)।
+            </li>
+            <li>
+              <strong>Windows, Mac, Linux (Chrome বা Edge):</strong> ঠিকানার ঘরের ইনস্টল চিহ্ন, অথবা
+              ওপরের <em>অ্যাপ ইনস্টল করুন</em> ব্যবহার করুন। <em>ফোল্ডার বেছে নিন</em> কমান্ড-লাইন টুলের মতো
+              কাজ করে: ফলাফল যায় ভেতরের “compressed” ফোল্ডারে।
+            </li>
+          </ul>
+
+          <h2>সীমাবদ্ধতা</h2>
+          <ul>
+            <li>
+              এটি কাগজপত্রের জন্য তৈরি। মানুষ বা জায়গার ছবি পোস্টারের মতো দেখাবে; সেগুলোর জন্য
+              <em>শুধু রেজোলিউশন কমান</em> ব্যবহার করুন।
+            </li>
+            <li>ব্রাউজারে TIFF বা PDF খোলা যায় না। Windows প্রোগ্রামটি TIFF পড়তে পারে।</li>
+            <li>
+              HEIC ছবি শুধু Safari-তে খোলে। অন্য জায়গায় ব্যবহার করতে iPhone ক্যামেরাকে “Most
+              Compatible”-এ রাখুন, তাহলে JPEG সেভ হবে।
+            </li>
+            <li>খুব বড় ছবিতে (প্রায় ৫০ মেগাপিক্সেলের বেশি) ফোনের মেমরি ফুরিয়ে যেতে পারে।</li>
+          </ul>
+
+          <p>
+            mrc-scan-compressor বিনামূল্যের ও ওপেন সোর্স। একই কম্প্রেশন কমান্ড-লাইন টুল
+            (<code>scan-shrink</code>) ও Windows প্রোগ্রাম হিসেবেও পাওয়া যায়:
+            <a href="https://github.com/Iftikhar-Shams-Niloy/mrc-scan-compressor"
+              >GitHub-এ সোর্স কোড ও ডাউনলোড</a
+            >।
+          </p>
+        </div>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <p>
+        <span data-i18n="privacy">Your images never leave this device. Works offline.</span>
+        <span id="version" class="version"></span>
+      </p>
+    </footer>
+
+    <dialog id="compare" class="compare" aria-labelledby="compare-title">
+      <div class="compare-bar">
+        <h2 id="compare-title"></h2>
+        <div class="compare-controls">
+          <div class="segmented small" role="group" data-i18n-attr="aria-label:compare_title">
+            <button
+              id="cmp-result"
+              type="button"
+              aria-pressed="true"
+              data-i18n="show_result"
+            ></button>
+            <button
+              id="cmp-original"
+              type="button"
+              aria-pressed="false"
+              data-i18n="show_original"
+            ></button>
+          </div>
+          <div class="segmented small" role="group">
+            <button id="cmp-full" type="button" aria-pressed="true" data-i18n="zoom_full"></button>
+            <button id="cmp-fit" type="button" aria-pressed="false" data-i18n="zoom_fit"></button>
+          </div>
+          <button id="cmp-close" type="button" class="button small" data-i18n="close"></button>
+        </div>
+      </div>
+      <div class="compare-frame">
+        <div
+          id="cmp-view"
+          class="compare-view full"
+          tabindex="0"
+          data-i18n-attr="aria-label:compare_hint"
+        >
+          <div id="cmp-stage" class="compare-stage">
+            <img id="cmp-img-result" alt="" />
+            <img id="cmp-img-original" alt="" hidden />
+          </div>
+        </div>
+        <span id="cmp-badge" class="badge" aria-hidden="true"></span>
+      </div>
+      <p id="cmp-message" class="compare-message" role="status"></p>
+      <p class="compare-hint" data-i18n="compare_hint"></p>
+    </dialog>
+  </body>
+</html>

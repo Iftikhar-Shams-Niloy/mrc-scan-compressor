@@ -1,6 +1,41 @@
+# scan-shrink output and partial files
 compressed/
+*.part
+
+# Python
 __pycache__/
 *.egg-info/
 build/
 dist/
-*.part
+.venv/
+venv/
+.pytest_cache/
+
+# Web app
+node_modules/
+web/dist/
+web/dev-dist/
+*.tsbuildinfo
+*.local
+
+# OS clutter
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Never commit real scans. Images are only allowed where synthetic test data
+# (tests/fixtures, made by tools/make_fixtures.py) and app assets live.
+*.jpg
+*.jpeg
+*.png
+*.tif
+*.tiff
+*.bmp
+*.webp
+*.heic
+*.heif
+*.gif
+*.pdf
+!/tests/fixtures/*
+!/web/public/**
+!/docs/images/*
