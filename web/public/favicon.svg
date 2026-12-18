@@ -1,7 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <rect width="64" height="64" rx="14" fill="#1f56b8"/>
-  <path d="M17 9h21l11 11v35H17z" fill="#fff"/>
-  <path d="M38 9v11h11z" fill="#c8d5ef"/>
+  <clipPath id="logo-page"><path d="M17 14A5 5 0 0 1 22 9L36.96 9A2.5 2.5 0 0 1 38.73 9.73L48.27 19.27A2.5 2.5 0 0 1 49 21.04L49 50A5 5 0 0 1 44 55L22 55A5 5 0 0 1 17 50Z"/></clipPath>
+  <path d="M17 14A5 5 0 0 1 22 9L36.96 9A2.5 2.5 0 0 1 38.73 9.73L48.27 19.27A2.5 2.5 0 0 1 49 21.04L49 50A5 5 0 0 1 44 55L22 55A5 5 0 0 1 17 50Z" fill="#fff"/>
+  <path d="M38 9L49 20L41 20A3 3 0 0 1 38 17Z" fill="#c8d5ef" clip-path="url(#logo-page)"/>
   <path d="M23 25h15M23 32h20M23 39h12" stroke="#1c2330" stroke-width="3.2" stroke-linecap="round"/>
   <path d="M22 48c2.5-3.5 4.5-3.5 5 0s3-3.5 5.5-1.5" fill="none" stroke="#1f56b8" stroke-width="2.6" stroke-linecap="round"/>
   <circle cx="41" cy="47" r="4.6" fill="none" stroke="#c0392b" stroke-width="2.4"/>

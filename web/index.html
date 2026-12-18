@@ -27,8 +27,16 @@
       <a class="brand" href="#">
         <svg class="logo" viewBox="0 0 64 64" aria-hidden="true">
           <rect width="64" height="64" rx="14" fill="#1f56b8" />
-          <path d="M17 9h21l11 11v35H17z" fill="#fff" />
-          <path d="M38 9v11h11z" fill="#c8d5ef" />
+          <clipPath id="logo-page">
+            <path
+              d="M17 14A5 5 0 0 1 22 9L36.96 9A2.5 2.5 0 0 1 38.73 9.73L48.27 19.27A2.5 2.5 0 0 1 49 21.04L49 50A5 5 0 0 1 44 55L22 55A5 5 0 0 1 17 50Z"
+            />
+          </clipPath>
+          <path
+            d="M17 14A5 5 0 0 1 22 9L36.96 9A2.5 2.5 0 0 1 38.73 9.73L48.27 19.27A2.5 2.5 0 0 1 49 21.04L49 50A5 5 0 0 1 44 55L22 55A5 5 0 0 1 17 50Z"
+            fill="#fff"
+          />
+          <path d="M38 9L49 20L41 20A3 3 0 0 1 38 17Z" fill="#c8d5ef" clip-path="url(#logo-page)" />
           <path
             d="M23 25h15M23 32h20M23 39h12"
             stroke="#1c2330"
@@ -122,6 +130,46 @@
             ></span>
           </summary>
           <form id="settings-form" class="settings-form" novalidate>
+            <div id="scale-field" class="field">
+              <label for="scale" data-i18n="resolution">Resolution</label>
+              <div class="range-row">
+                <input
+                  id="scale"
+                  type="range"
+                  min="10"
+                  max="100"
+                  step="1"
+                  aria-describedby="scale-warning"
+                />
+                <output id="scale-out" for="scale"></output>
+              </div>
+              <div class="presets" role="group" data-i18n-attr="aria-label:presets">
+                <button type="button" class="chip" data-scale="100">100%</button>
+                <button type="button" class="chip" data-scale="90">90%</button>
+                <button type="button" class="chip" data-scale="80">80%</button>
+                <button type="button" class="chip" data-scale="70">70%</button>
+                <button type="button" class="chip" data-scale="60">60%</button>
+                <button type="button" class="chip" data-scale="50">50%</button>
+              </div>
+              <p id="scale-warning" class="warning" hidden>
+                <span aria-hidden="true">⚠</span> <span data-i18n="warn_small"></span>
+              </p>
+            </div>
+
+            <div class="field">
+              <label class="switch">
+                <input
+                  id="resize-only"
+                  type="checkbox"
+                  role="switch"
+                  aria-describedby="resize-only-help"
+                />
+                <span class="switch-track" aria-hidden="true"></span>
+                <span data-i18n="resize_only">Only reduce resolution</span>
+              </label>
+              <p id="resize-only-help" class="help"></p>
+            </div>
+
             <fieldset id="look" class="field">
               <legend data-i18n="look">Look</legend>
               <div class="segmented">
@@ -160,42 +208,6 @@
                 <button type="button" class="chip" data-preset="32">32</button>
               </div>
               <p id="colors-help" class="help" data-i18n="colors_help"></p>
-            </div>
-
-            <div class="field">
-              <label for="scale" data-i18n="resolution">Resolution</label>
-              <div class="scale-row">
-                <select id="scale"></select>
-                <span id="custom-wrap" class="custom-wrap" hidden>
-                  <input
-                    id="scale-custom"
-                    type="number"
-                    min="10"
-                    max="100"
-                    step="1"
-                    inputmode="numeric"
-                    data-i18n-attr="aria-label:custom_percent"
-                  />
-                  <span aria-hidden="true">%</span>
-                </span>
-              </div>
-              <p id="scale-warning" class="warning" hidden>
-                <span aria-hidden="true">⚠</span> <span data-i18n="warn_small"></span>
-              </p>
-            </div>
-
-            <div class="field">
-              <label class="switch">
-                <input
-                  id="resize-only"
-                  type="checkbox"
-                  role="switch"
-                  aria-describedby="resize-only-help"
-                />
-                <span class="switch-track" aria-hidden="true"></span>
-                <span data-i18n="resize_only">Only reduce resolution</span>
-              </label>
-              <p id="resize-only-help" class="help"></p>
             </div>
           </form>
         </details>
@@ -263,16 +275,6 @@
 
           <h2>Settings</h2>
           <dl class="options">
-            <dt>Colour, Grayscale, Black &amp; white</dt>
-            <dd>
-              Colour keeps coloured ink. Grayscale is smaller when colour does not matter. Black
-              &amp; white is the smallest, for plain typed or printed text.
-            </dd>
-            <dt>Colours</dt>
-            <dd>
-              How many colours (or shades of grey) to keep, counting the white paper. 16 suits most
-              documents; 8 is smaller; 24 to 32 help with faint stamps or many ink colours.
-            </dd>
             <dt>Resolution</dt>
             <dd>
               Also reduces the pixel size. 70 to 80% is usually fine for phone photos of A4 pages.
@@ -282,6 +284,16 @@
             <dd>
               Leaves the colours and the file type alone (a JPEG stays a JPEG) and only makes the
               image smaller. Use this for photos of people or places.
+            </dd>
+            <dt>Colour, Grayscale, Black &amp; white</dt>
+            <dd>
+              Colour keeps coloured ink. Grayscale is smaller when colour does not matter. Black
+              &amp; white is the smallest, for plain typed or printed text.
+            </dd>
+            <dt>Colours</dt>
+            <dd>
+              How many colours (or shades of grey) to keep, counting the white paper. 16 suits most
+              documents; 8 is smaller; 24 to 32 help with faint stamps or many ink colours.
             </dd>
           </dl>
 
@@ -361,16 +373,6 @@
 
           <h2>সেটিংস</h2>
           <dl class="options">
-            <dt>রঙিন, ধূসর, সাদা-কালো</dt>
-            <dd>
-              রঙিন রাখলে রঙিন কালি থাকে। রং দরকার না হলে ধূসর বেছে নিন, ফাইল আরও ছোট হবে। সাদা-কালো
-              সবচেয়ে ছোট, সাধারণ টাইপ করা বা ছাপা লেখার জন্য।
-            </dd>
-            <dt>রঙের সংখ্যা</dt>
-            <dd>
-              কয়টি রং (বা ধূসরের ধাপ) রাখা হবে, সাদা কাগজসহ। বেশিরভাগ কাগজের জন্য ১৬ ঠিক আছে; ৮ দিলে
-              ফাইল আরও ছোট হয়; হালকা সিল বা অনেক রঙের কালি থাকলে ২৪ থেকে ৩২ কাজে আসে।
-            </dd>
             <dt>রেজোলিউশন</dt>
             <dd>
               ছবির পিক্সেল-মাপও কমায়। A4 পাতার মোবাইল ছবির জন্য সাধারণত ৭০ থেকে ৮০% যথেষ্ট। ৫০%-এর নিচে
@@ -380,6 +382,16 @@
             <dd>
               রং আর ফাইলের ধরন যেমন আছে তেমন রাখে (JPEG থাকে JPEG), শুধু ছবিটা ছোট করে। মানুষ বা জায়গার
               ছবির জন্য এটি ব্যবহার করুন।
+            </dd>
+            <dt>রঙিন, ধূসর, সাদা-কালো</dt>
+            <dd>
+              রঙিন রাখলে রঙিন কালি থাকে। রং দরকার না হলে ধূসর বেছে নিন, ফাইল আরও ছোট হবে। সাদা-কালো
+              সবচেয়ে ছোট, সাধারণ টাইপ করা বা ছাপা লেখার জন্য।
+            </dd>
+            <dt>রঙের সংখ্যা</dt>
+            <dd>
+              কয়টি রং (বা ধূসরের ধাপ) রাখা হবে, সাদা কাগজসহ। বেশিরভাগ কাগজের জন্য ১৬ ঠিক আছে; ৮ দিলে
+              ফাইল আরও ছোট হয়; হালকা সিল বা অনেক রঙের কালি থাকলে ২৪ থেকে ৩২ কাজে আসে।
             </dd>
           </dl>
 
