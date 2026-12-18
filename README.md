@@ -10,18 +10,18 @@ scans that are too big to email or upload.
 on your phone or computer. There is no server, no account and no analytics, and
 after the first visit it works offline.
 
-![The same crop of a test page before and after: 277 KB as a JPEG, 50 KB as a 16-colour PNG. The text, the purple stamp ring and the blue signature are still sharp; the green paper has turned white.](docs/images/before-after.png)
+![The same crop of a test page before and after: 277 KB as a JPEG, 10 KB after compressing with 8 colours at 45% resolution. The text, the purple stamp and the blue signature are all still readable; the green paper has turned white and the smallest print is slightly rough at the edges.](docs/images/before-after.png)
 
-<sub>A synthetic test page, shown at 100%. Made by `tools/make_readme_image.py`.</sub>
+<sub>A synthetic test page compressed with 8 colours at 45% resolution; the result is enlarged to the original's size. Made by `tools/make_readme_image.py`.</sub>
 
 Typical results on 200–300 dpi colour scans:
 
-| Scan | Original | Compressed | Saving |
-|---|---|---|---|
-| Certificate on white paper | 459 KB | 145 KB | 68% |
-| Same, 8 colours | 459 KB | 100 KB | 78% |
-| Same, 50% resolution, 16 colours | 459 KB | 50 KB | 89% |
-| Stamp paper (coloured background) | 1,010 KB | 388 KB | 62% |
+| Scan                              | Original | Compressed | Saving |
+| --------------------------------- | -------- | ---------- | ------ |
+| Certificate on white paper        | 459 KB   | 145 KB     | 68%    |
+| Same, 8 colours                   | 459 KB   | 100 KB     | 78%    |
+| Same, 50% resolution, 16 colours  | 459 KB   | 50 KB      | 89%    |
+| Stamp paper (coloured background) | 1,010 KB | 388 KB     | 62%    |
 
 Your originals are never changed. The app is in English and বাংলা.
 
@@ -60,15 +60,15 @@ inside it.
 
 ## Settings
 
-| Setting | What it does |
-|---|---|
-| **Resolution** | 10–100% with the slider, or tap 100, 90, 80, 70, 60 or 50%. Default **100%**. Below 35%, small print and stamps can become hard to read. |
-| **Only reduce resolution** | Shrinks the width and height only: same file type, same JPEG quality, every colour kept. Needs a resolution below 100%; Look and Colours are not used. |
-| **Look** | **Colour** (default), **Grayscale** or **Black & white**. Black & white is the smallest, but stamps and seals lose their colour. |
-| **Colours** | 2–64 colours, white paper included. Default **16**. Fewer colours make smaller files, but similar inks merge (at 8, a purple stamp may turn blue) and faint stamp text can turn grey. In Grayscale this becomes **Shades of grey**, default 8. |
+| Setting                    | What it does                                                                                                                                                                                                                                   |
+| -------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Resolution**             | 10–100% with the slider, or tap 100, 90, 80, 70, 60 or 50%. Default **100%**. Below 35%, small print and stamps can become hard to read.                                                                                                       |
+| **Only reduce resolution** | Shrinks the width and height only: same file type, same JPEG quality, every colour kept. Needs a resolution below 100%; Look and Colours are not used.                                                                                         |
+| **Look**                   | **Colour** (default), **Grayscale** or **Black & white**. Black & white is the smallest, but stamps and seals lose their colour.                                                                                                               |
+| **Colours**                | 2–64 colours, white paper included. Default **16**. Fewer colours make smaller files, but similar inks merge (at 8, a purple stamp may turn blue) and faint stamp text can turn grey. In Grayscale this becomes **Shades of grey**, default 8. |
 
 Settings are remembered on your device. Results are PNG files, except with
-*Only reduce resolution*, which keeps the original type.
+_Only reduce resolution_, which keeps the original type.
 
 ## How it works
 
@@ -95,7 +95,7 @@ test pages.
   Text, signatures and stamps stay readable, but the paper colour is not kept.
 - Not for photographs of people or scenery; it is designed for documents.
 - Images only (JPG, PNG, WEBP, BMP, and HEIC in Safari). For TIFF files use the
-  command-line tool. For PDFs, Adobe Acrobat Pro's *Optimize scanned PDF* or
+  command-line tool. For PDFs, Adobe Acrobat Pro's _Optimize scanned PDF_ or
   ABBYY FineReader's MRC compression are good options.
 - Very large images (over about 50 megapixels) can run out of memory on a phone.
 
@@ -115,12 +115,12 @@ Then run `scan-shrink` in a folder of scans. Options and examples are in
 
 ## Contributing
 
-| Folder | What's in it |
-|---|---|
-| `web/` | The app: Vite and TypeScript, no framework. `web/src/core/` is the algorithm and has no browser dependencies. |
-| `cli/` | The Python command-line tool. It is the reference implementation of the algorithm. |
-| `tests/fixtures/` | Synthetic test pages and `expected.json`, the CLI's results on them. |
-| `tools/` | Scripts that make the test pages (`make_fixtures.py`), the expected results (`reference.py`), the app icons (`make_icons.py`) and the image above (`make_readme_image.py`). |
+| Folder            | What's in it                                                                                                                                                                |
+| ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `web/`            | The app: Vite and TypeScript, no framework. `web/src/core/` is the algorithm and has no browser dependencies.                                                               |
+| `cli/`            | The Python command-line tool. It is the reference implementation of the algorithm.                                                                                          |
+| `tests/fixtures/` | Synthetic test pages and `expected.json`, the CLI's results on them.                                                                                                        |
+| `tools/`          | Scripts that make the test pages (`make_fixtures.py`), the expected results (`reference.py`), the app icons (`make_icons.py`) and the image above (`make_readme_image.py`). |
 
 Web app (Node 22 or newer):
 

@@ -6,6 +6,7 @@
 import type { Mode } from '../core/palette';
 import type { ProcessOptions } from '../core/pipeline';
 import { num, t } from './i18n';
+import { bumpText, swapText } from './motion';
 
 export interface Settings {
   mode: Mode;
@@ -174,8 +175,8 @@ export class SettingsPanel {
     this.colors.disabled = resize;
     const n = s.mode === 'gray' ? s.shades : s.colors;
     this.colors.value = String(n);
-    this.colorsOut.value = num(n);
-    this.colorsLabel.textContent = t(s.mode === 'gray' ? 'shades' : 'colors');
+    bumpText(this.colorsOut, num(n));
+    swapText(this.colorsLabel, t(s.mode === 'gray' ? 'shades' : 'colors'));
     for (const b of this.form.querySelectorAll<HTMLButtonElement>('[data-preset]')) {
       b.textContent = num(Number(b.dataset.preset));
       b.setAttribute('aria-pressed', String(Number(b.dataset.preset) === n));
@@ -186,7 +187,7 @@ export class SettingsPanel {
     const percent = `${num(s.scale)}%`;
     this.scale.value = String(s.scale);
     this.scale.setAttribute('aria-valuetext', percent);
-    this.scaleOut.value = percent;
+    bumpText(this.scaleOut, percent);
     for (const b of this.form.querySelectorAll<HTMLButtonElement>('[data-scale]')) {
       b.textContent = `${num(Number(b.dataset.scale))}%`;
       b.setAttribute('aria-pressed', String(Number(b.dataset.scale) === s.scale));
@@ -196,7 +197,7 @@ export class SettingsPanel {
     // Remembered while at 100%, but shown off: it only means something below 100%.
     this.resizeOnly.checked = resize;
     this.resizeOnly.disabled = s.scale >= 100;
-    this.resizeHelp.textContent = t(s.scale >= 100 ? 'resize_only_needs' : 'resize_only_help');
-    this.summaryEl.textContent = summary(s);
+    swapText(this.resizeHelp, t(s.scale >= 100 ? 'resize_only_needs' : 'resize_only_help'));
+    swapText(this.summaryEl, summary(s));
   }
 }

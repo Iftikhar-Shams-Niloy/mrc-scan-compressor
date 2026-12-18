@@ -3,7 +3,6 @@
  * queue them for the worker, show progress and results, and get the results
  * out again (download, ZIP, share sheet, or straight into a folder).
  */
-import './styles.css';
 import type { JobOptions, JobResult } from './messages';
 import { JobFailed, Processor, oxipngLevel } from './processor';
 import {
@@ -23,8 +22,18 @@ import { MODIFIED_HEADER, NAME_HEADER, SHARE_CACHE } from './share';
 import { CompareDialog } from './ui/compare';
 import { bytes, currentLang, percentSaved, setLang, t, translatePage } from './ui/i18n';
 import { notice, setupInstall, setupServiceWorker } from './ui/install';
+import {
+  animateDetails,
+  leave,
+  motionOK,
+  pageTransition,
+  pulse,
+  swapText,
+  themeTransition,
+} from './ui/motion';
 import { renderEntry, type Entry, type RowActions } from './ui/results';
 import { SettingsPanel, processOptions, sameOptions } from './ui/settings';
+import { currentTheme, setTheme, watchSystemTheme } from './ui/theme';
 
 declare const __APP_VERSION__: string;
 
@@ -88,7 +97,7 @@ function addFiles(files: File[], folder?: FileSystemDirectoryHandle): void {
   if (!files.length) return;
   if (location.hash === '#how') location.hash = '';
   const options = jobOptions();
-  for (const file of files) {
+  files.forEach((file, i) => {
     const entry: Entry = {
       id: nextId++,
       file,
@@ -99,10 +108,13 @@ function addFiles(files: File[], folder?: FileSystemDirectoryHandle): void {
       el: document.createElement('li'),
     };
     entries.push(entry);
+    // Rows slide in one after another (see .entry in styles.css).
+    entry.el.style.setProperty('--stagger', String(Math.min(i, 12)));
     list.append(entry.el);
     render(entry);
     void run(entry);
-  }
+  });
+  pulse(drop);
   shareCursor = 0;
   resultsSection.hidden = false;
   updateTotal();
@@ -221,7 +233,7 @@ function updateTotal(): void {
     text = parts.join(' ');
   }
   // Only touch the live region when the words change, so it isn't re-announced.
-  if (text !== lastTotal) totalEl.textContent = lastTotal = text;
+  if (text !== lastTotal) swapText(totalEl, (lastTotal = text));
 }
 
 /** Results that still need saving by hand (not those already written into a folder). */
@@ -310,8 +322,10 @@ function clearAll(): void {
   entries = [];
   names = new Names();
   shareCursor = 0;
-  list.replaceChildren();
-  resultsSection.hidden = true;
+  // Sweep the rows out, then hide the (by then empty) results.
+  leave(Array.from(list.children), () => {
+    if (!entries.length) resultsSection.hidden = true;
+  });
   lastTotal = '';
   totalEl.textContent = '';
   afterJob();
@@ -371,6 +385,7 @@ document.addEventListener('visibilitychange', () => {
 });
 
 // ------------------------------------------------------------------ getting files in
+const drop = $('drop');
 const fileInput = $<HTMLInputElement>('pick-files');
 $('choose-images').addEventListener('click', () => fileInput.click());
 fileInput.addEventListener('change', () => {
@@ -405,7 +420,6 @@ folderBtn.addEventListener('click', async () => {
 });
 
 // Drag and drop anywhere on the page, files or whole folders.
-const drop = $('drop');
 let dragDepth = 0;
 
 function carriesFiles(e: DragEvent): boolean {
@@ -521,7 +535,9 @@ function route(focus: boolean): void {
   else $('main').focus();
 }
 
-window.addEventListener('hashchange', () => route(true));
+window.addEventListener('hashchange', () =>
+  pageTransition(location.hash === '#how' ? 'to-how' : 'to-app', () => route(true)),
+);
 
 function applyLanguage(): void {
   translatePage();
@@ -533,14 +549,50 @@ function applyLanguage(): void {
   lastTotal = '';
   updateTotal();
   updateHead();
+  labelThemeButton();
 }
 
-$('lang').addEventListener('click', () => {
-  setLang(currentLang() === 'en' ? 'bn' : 'en');
-  applyLanguage();
+const themeButton = $('theme');
+
+function labelThemeButton(): void {
+  const label = t(currentTheme() === 'dark' ? 'theme_to_light' : 'theme_to_dark');
+  themeButton.setAttribute('aria-label', label);
+  themeButton.title = label;
+}
+
+themeButton.addEventListener('click', () => {
+  themeTransition(themeButton, () => {
+    setTheme(currentTheme() === 'dark' ? 'light' : 'dark');
+    labelThemeButton();
+  });
 });
+watchSystemTheme(labelThemeButton);
+labelThemeButton();
+
+$('lang').addEventListener('click', () => {
+  pageTransition('lang', () => {
+    setLang(currentLang() === 'en' ? 'bn' : 'en');
+    applyLanguage();
+  });
+});
+
+animateDetails($<HTMLDetailsElement>('settings'), $('settings-form'));
 
 $('version').textContent = `v${__APP_VERSION__}`;
 applyLanguage();
 route(false);
 void receiveShared();
+finishBoot();
+
+/**
+ * The page starts as a shimmering skeleton (class "booting" on <html>, see
+ * styles.css) until the app is ready, then the real content fades in. The
+ * skeleton stays at least briefly, so it reads as a deliberate step, not a flicker.
+ */
+function finishBoot(): void {
+  const root = document.documentElement;
+  const wait = motionOK() ? Math.max(0, 500 - performance.now()) : 0;
+  setTimeout(() => {
+    root.classList.replace('booting', 'ready');
+  }, wait);
+}

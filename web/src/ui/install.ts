@@ -5,6 +5,7 @@
  */
 import { registerSW } from 'virtual:pwa-register';
 import { t, type Key } from './i18n';
+import { leave } from './motion';
 import { isIOS, isStandalone } from '../save';
 
 interface BeforeInstallPromptEvent extends Event {
@@ -32,7 +33,7 @@ export function notice(
   if (!params) text.dataset.i18n = key; // re-translated on a language switch
   text.textContent = t(key, params);
   box.append(text);
-  const remove = () => box.remove();
+  const remove = () => leave([box]);
   if (action) {
     const b = document.createElement('button');
     b.type = 'button';

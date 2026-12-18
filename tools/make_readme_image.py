@@ -1,5 +1,6 @@
 """Draw docs/images/before-after.png for the README: the same crop of a synthetic
-stamp-paper page before and after compression, at 100 % (no scaling).
+stamp-paper page before and after compression with 8 colours at 45 % resolution.
+The result is enlarged back to the original's size so the two can be compared.
 
     python tools/make_readme_image.py
 
@@ -20,6 +21,8 @@ SOURCE = ROOT / "tests" / "fixtures" / "stamp_paper.jpg"
 OUT = ROOT / "docs" / "images" / "before-after.png"
 CROP = (70, 614, 910, 930)          # last lines, small print, stamp, signature
 LABEL_H = 34
+COLORS = 8
+SCALE = 0.45
 
 
 def kb(n):
@@ -39,13 +42,19 @@ def panel(img, text):
 def main():
     with tempfile.TemporaryDirectory() as tmp:
         result = Path(tmp) / "after.png"
-        ss.palette_compress(SOURCE, result)
-        before = ss.prepare(SOURCE, 1.0)[0].crop(CROP)
-        after = Image.open(result).convert("RGB").crop(CROP)
+        ss.palette_compress(SOURCE, result, colors=COLORS, scale=SCALE)
+        page = ss.prepare(SOURCE, 1.0)[0]
+        before = page.crop(CROP)
+        small = Image.open(result).convert("RGB")
+        fx, fy = small.width / page.width, small.height / page.height
+        after = small.crop((CROP[0] * fx, CROP[1] * fy, CROP[2] * fx, CROP[3] * fy)) \
+            .resize(before.size, Image.Resampling.LANCZOS)
         sizes = SOURCE.stat().st_size, result.stat().st_size
-    top = panel(before, f"Before: JPEG scan, {kb(sizes[0])} for the whole page")
-    bottom = panel(after, f"After: 16-colour PNG, {kb(sizes[1])} "
-                          f"({round((sizes[0] - sizes[1]) * 100 / sizes[0])}% smaller)")
+        dims = f"{page.width}x{page.height}", f"{small.width}x{small.height}"
+    top = panel(before, f"Before: JPEG scan, {dims[0]} px, {kb(sizes[0])}")
+    bottom = panel(after, f"After: {COLORS} colours, {round(SCALE * 100)}% resolution "
+                          f"({dims[1]} px), {kb(sizes[1])}, "
+                          f"{round((sizes[0] - sizes[1]) * 100 / sizes[0])}% smaller. Enlarged here.")
     sheet = Image.new("RGB", (top.width, top.height + bottom.height + 8), (214, 210, 198))
     sheet.paste(top, (0, 0))
     sheet.paste(bottom, (0, top.height + 8))

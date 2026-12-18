@@ -4,6 +4,7 @@
  * image, or Space, switches between them in place.
  */
 import { t } from './i18n';
+import { swapText } from './motion';
 
 function $<T extends HTMLElement>(id: string): T {
   return document.getElementById(id) as T;
@@ -38,7 +39,12 @@ export class CompareDialog {
 
   constructor() {
     $<HTMLButtonElement>('cmp-close').addEventListener('click', () => this.dialog.close());
-    this.dialog.addEventListener('close', () => this.release());
+    // Let the closing fade finish before the images go (unless it was reopened).
+    this.dialog.addEventListener('close', () =>
+      setTimeout(() => {
+        if (!this.dialog.open) this.release();
+      }, 300),
+    );
     this.btnResult.addEventListener('click', () => this.show(false));
     this.btnOriginal.addEventListener('click', () => this.show(true));
     this.btnFull.addEventListener('click', () => this.zoom(false));
@@ -88,7 +94,7 @@ export class CompareDialog {
     this.imgOriginal.hidden = !original;
     this.btnOriginal.setAttribute('aria-pressed', String(original));
     this.btnResult.setAttribute('aria-pressed', String(!original));
-    this.badge.textContent = t(original ? 'show_original' : 'show_result');
+    swapText(this.badge, t(original ? 'show_original' : 'show_result'));
   }
 
   private zoom(fit: boolean): void {
