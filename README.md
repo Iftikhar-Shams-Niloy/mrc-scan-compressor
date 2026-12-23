@@ -1,4 +1,8 @@
-# MRC Scan Compressor
+<p align="center">
+  <img src="web/public/favicon.svg" alt="App logo: a scanned page with lines of text, a blue signature and a red stamp" width="96" height="96">
+</p>
+
+<h1 align="center">MRC Scanned Document Image Compressor</h1>
 
 Make scanned documents much smaller while text, signatures and stamps stay
 readable **and in colour**. Built for deeds, certificates, attested copies and ID
@@ -10,20 +14,44 @@ scans that are too big to email or upload.
 on your phone or computer. There is no server, no account and no analytics, and
 after the first visit it works offline.
 
-![The same crop of a test page before and after: 277 KB as a JPEG, 10 KB after compressing with 8 colours at 45% resolution. The text, the purple stamp and the blue signature are all still readable; the green paper has turned white and the smallest print is slightly rough at the edges.](docs/images/before-after.png)
+![The same part of a page before and after: a 1,875 KB JPEG at 300 dpi, and 40 KB after compressing with 8 colours at 40% resolution, 98% smaller. The text, the small print, the stamp and the signature are all still readable; the green paper has turned white and the purple stamp and blue signature have moved closer in colour.](docs/images/before-after.png)
 
-<sub>A synthetic test page compressed with 8 colours at 45% resolution; the result is enlarged to the original's size. Made by `tools/make_readme_image.py`.</sub>
+<sub>Compressed with **8 colours** at **40% resolution**; both parts are shown at the same size. Open the full files: [original, 1,875 KB](docs/images/example-original.jpg) · [compressed, 40 KB](docs/images/example-compressed.png). The page is made up and free of copyright, drawn by `tools/make_readme_image.py`.</sub>
 
-Typical results on 200–300 dpi colour scans:
+A scan of 1.5 to 2.5 MB usually becomes **96–99% smaller** with 8 colours and
+40–50% resolution:
 
-| Scan                              | Original | Compressed | Saving |
-| --------------------------------- | -------- | ---------- | ------ |
-| Certificate on white paper        | 459 KB   | 145 KB     | 68%    |
-| Same, 8 colours                   | 459 KB   | 100 KB     | 78%    |
-| Same, 50% resolution, 16 colours  | 459 KB   | 50 KB      | 89%    |
-| Stamp paper (coloured background) | 1,010 KB | 388 KB     | 62%    |
+| Scan                            | Settings                      | Original | Compressed | Saving |
+| ------------------------------- | ----------------------------- | -------- | ---------- | ------ |
+| Stamp paper (the example above) | 8 colours, 40% resolution     | 1,875 KB | 40 KB      | 98%    |
+| Deed on white paper             | 8 colours, 40% resolution     | 1,496 KB | 27 KB      | 98%    |
+| Certificate                     | 8 colours, 40% resolution     | 2,303 KB | 28 KB      | 99%    |
+| Certificate                     | Black & white, 40% resolution | 2,303 KB | 15 KB      | 99%    |
+| Certificate                     | 8 colours, 50% resolution     | 2,303 KB | 37 KB      | 98%    |
+| Certificate                     | 16 colours, 50% resolution    | 2,303 KB | 48 KB      | 98%    |
+| Certificate                     | Default (16 colours, 100%)    | 2,303 KB | 126 KB     | 95%    |
+
+<sub>Measured on synthetic A4 pages at 300 dpi, saved as high-quality JPEGs. Your results depend on the scan: files that are already small shrink less. For example, a 459 KB certificate became 145 KB (68% smaller) with the default settings.</sub>
 
 Your originals are never changed. The app is in English and বাংলা.
+
+## Why I built this
+
+I built this while preparing the financial documents for my Canadian study permit
+application to IRCC. Uploads had to stay under about 4 MB, but I had more than 100
+scanned documents, including property papers and rental deeds. They came to around
+140 pages, and each page was an image of 1.5 to 2 MB.
+
+I looked for a converter that could close that gap and found none that compressed
+the scans far enough. For a while it seemed there was no way to submit them.
+
+Then I realised that a document does not need full colour or full resolution to be
+understood. The text has to be readable and the stamps and signatures recognisable;
+the fine detail can go. I researched how to compress scans on that principle, and
+since I could not find a tool that did it, I made one.
+
+I am sharing it so that anyone facing the same problem, whether for a visa, a job
+or any other application with an upload limit, can use it or build on it.
 
 ## Install it
 
@@ -118,12 +146,12 @@ Then run `scan-shrink` in a folder of scans. Options and examples are in
 Fork the repository, branch from `dev` and open a pull request into `dev`. Only
 the maintainer approves and merges. [CONTRIBUTING.md](CONTRIBUTING.md) has the steps.
 
-| Folder            | What's in it                                                                                                                                                                |
-| ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `web/`            | The app: Vite and TypeScript, no framework. `web/src/core/` is the algorithm and has no browser dependencies.                                                               |
-| `cli/`            | The Python command-line tool. It is the reference implementation of the algorithm.                                                                                          |
-| `tests/fixtures/` | Synthetic test pages and `expected.json`, the CLI's results on them.                                                                                                        |
-| `tools/`          | Scripts that make the test pages (`make_fixtures.py`), the expected results (`reference.py`), the app icons (`make_icons.py`) and the image above (`make_readme_image.py`). |
+| Folder            | What's in it                                                                                                                                                                              |
+| ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `web/`            | The app: Vite and TypeScript, no framework. `web/src/core/` is the algorithm and has no browser dependencies.                                                                             |
+| `cli/`            | The Python command-line tool. It is the reference implementation of the algorithm.                                                                                                        |
+| `tests/fixtures/` | Synthetic test pages and `expected.json`, the CLI's results on them.                                                                                                                      |
+| `tools/`          | Scripts that make the test pages (`make_fixtures.py`), the expected results (`reference.py`), the app icons (`make_icons.py`) and the example and results above (`make_readme_image.py`). |
 
 Web app (Node 22 or newer):
 

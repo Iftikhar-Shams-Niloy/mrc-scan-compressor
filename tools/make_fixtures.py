@@ -7,6 +7,9 @@ output is deterministic for a given Pillow/NumPy build.
 
     python tools/make_fixtures.py          writes tests/fixtures/*.{jpg,png}
 
+The deed, certificate and stamp-paper pages take a scale k: k=1 is the 120 dpi
+test page, k=2.5 the same page at 300 dpi (used by tools/make_readme_image.py).
+
 After changing this file, run tools/reference.py to refresh expected.json.
 """
 import math
@@ -39,11 +42,11 @@ def font(px):
 
 
 # --------------------------------------------------------------------------- building blocks
-def paper(w, h, rgb, rng, texture=3.0):
+def paper(w, h, rgb, rng, texture=3.0, k=1):
     """Paper colour with a soft, blotchy texture (float32, 0..255)."""
     base = np.ones((h, w, 3), np.float32) * np.array(rgb, np.float32)
     if texture:
-        small = rng.normal(0, 1, (max(2, h // 40), max(2, w // 40))).astype(np.float32)
+        small = rng.normal(0, 1, (max(2, int(h // (40 * k))), max(2, int(w // (40 * k))))).astype(np.float32)
         lo = Image.fromarray(((small + 4) * 32).clip(0, 255).astype(np.uint8))
         blot = np.asarray(lo.resize((w, h), Image.BICUBIC), np.float32) / 32 - 4
         base += blot[..., None] * texture
@@ -104,63 +107,67 @@ def body_text(canvas, rng, x0, y0, width, title="DEED OF SALE", size=19, paragra
     return y
 
 
-def small_digits(canvas, x, y):
+def small_digits(canvas, x, y, k=1):
     """7-point digits (about 12 px at 120 dpi): the first thing to go when over-compressed."""
     h, w = canvas.shape[:2]
     m, d = mask(w, h)
-    d.text((x, y), "Reg. No. 0123456789   Serial 4567-8901   Vol. 23 p. 456", fill=255, font=font(12))
+    d.text((x, y), "Reg. No. 0123456789   Serial 4567-8901   Vol. 23 p. 456", fill=255,
+           font=font(round(12 * k)))
     ink(canvas, as_float(m, blur=0.5), BLACK)
 
 
-def signature(canvas, x0, y0, length=300, colour=BLUE):
+def signature(canvas, x0, y0, length=300, colour=BLUE, k=1):
     h, w = canvas.shape[:2]
     m, d = mask(w, h)
     pts = []
     for i in range(500):
         t = i / 499
-        x = x0 + length * t + 14 * math.sin(14 * math.pi * t)
-        y = y0 + 26 * math.sin(5 * math.pi * t) * (1 - 0.5 * t) + 11 * math.cos(17 * math.pi * t)
+        x = x0 + (length * t + 14 * math.sin(14 * math.pi * t)) * k
+        y = y0 + (26 * math.sin(5 * math.pi * t) * (1 - 0.5 * t) + 11 * math.cos(17 * math.pi * t)) * k
         pts.append((x, y))
-    d.line(pts, fill=255, width=3, joint="curve")
-    d.line([(x0 + 20, y0 + 42), (x0 + length * 0.8, y0 + 36)], fill=255, width=2)   # underline
+    d.line(pts, fill=255, width=round(3 * k), joint="curve")
+    d.line([(x0 + 20 * k, y0 + 42 * k), (x0 + length * 0.8 * k, y0 + 36 * k)], fill=255,
+           width=round(2 * k))                                                      # underline
     ink(canvas, as_float(m, blur=0.6), colour, 0.95)
 
 
-def round_stamp(canvas, rng, cx, cy, r=92, colour=PURPLE):
+def round_stamp(canvas, rng, cx, cy, r=92, colour=PURPLE, k=1):
     h, w = canvas.shape[:2]
+    r, gap = r * k, 16 * k
     m, d = mask(w, h)
-    d.ellipse([cx - r, cy - r, cx + r, cy + r], outline=255, width=6)
-    d.ellipse([cx - r + 16, cy - r + 16, cx + r - 16, cy + r - 16], outline=255, width=2)
+    d.ellipse([cx - r, cy - r, cx + r, cy + r], outline=255, width=round(6 * k))
+    d.ellipse([cx - r + gap, cy - r + gap, cx + r - gap, cy + r - gap], outline=255, width=round(2 * k))
     for text, dy, size in (("ATTESTED", -34, 22), ("TRUE COPY", -4, 20), ("12.03.2026", 26, 17)):
-        f = font(size)
-        d.text((cx - d.textlength(text, font=f) / 2, cy + dy - size / 2), text, fill=255, font=f)
-    ink(canvas, as_float(m, blur=0.8), colour, blotchy(w, h, rng))
+        f = font(round(size * k))
+        d.text((cx - d.textlength(text, font=f) / 2, cy + (dy - size / 2) * k), text, fill=255, font=f)
+    ink(canvas, as_float(m, blur=0.8), colour, blotchy(w, h, rng, cell=round(6 * k)))
 
 
-def seal(canvas, cx, cy, r=58, colour=RED):
+def seal(canvas, cx, cy, r=58, colour=RED, k=1):
     """A red wax/paper seal: a filled disc with embossed-looking rings and a star."""
     h, w = canvas.shape[:2]
+    r = r * k
     yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
     dist = np.hypot(xx - cx, yy - cy)
     disc = np.clip(r - dist + 0.5, 0, 1)
-    rings = 0.78 + 0.22 * np.sin(dist / 2.6)
+    rings = 0.78 + 0.22 * np.sin(dist / (2.6 * k))
     ang = np.arctan2(yy - cy, xx - cx)
     star = (dist < r * 0.45 * (0.65 + 0.35 * np.cos(5 * ang))).astype(np.float32)
     ink(canvas, disc, colour, rings * (1 - 0.35 * star))
 
 
-def guilloche_band(canvas, y0, y1, colours=((150, 110, 175), (90, 150, 115))):
+def guilloche_band(canvas, y0, y1, colours=((150, 110, 175), (90, 150, 115)), k=1):
     """Fine wavy security lines like the border of stamp paper."""
     h, w = canvas.shape[:2]
-    for k, colour in enumerate(colours):
+    for n, colour in enumerate(colours):
         m, d = mask(w, h)
         for j in range(14):
-            phase = j * 0.45 + k * 1.3
+            phase = j * 0.45 + n * 1.3
             amp = (y1 - y0) * (0.18 + 0.02 * j)
             mid = (y0 + y1) / 2
-            pts = [(x, mid + amp * math.sin(x / (35 + 6 * k) + phase) * math.cos(x / 230 + j * 0.2))
+            pts = [(x, mid + amp * math.sin(x / k / (35 + 6 * n) + phase) * math.cos(x / k / 230 + j * 0.2))
                    for x in range(0, w, 3)]
-            d.line(pts, fill=255, width=1)
+            d.line(pts, fill=255, width=round(k))
         ink(canvas, as_float(m, blur=0.5), colour, 0.8)
 
 
@@ -172,36 +179,40 @@ def finish(canvas, rng, noise=2.5):
 
 
 # --------------------------------------------------------------------------- the documents
-def full_document(rng, paper_rgb, title, texture=3.0):
-    c = paper(W, H, paper_rgb, rng, texture)
-    y = body_text(c, rng, 90, 110, W - 180, title=title)
-    small_digits(c, 90, y + 10)
-    signature(c, 600, y + 120)
-    round_stamp(c, rng, 230, y + 150)
-    seal(c, 800, y + 300)
+def full_document(rng, paper_rgb, title, texture=3.0, k=1):
+    def u(v):                                                  # 120 dpi units -> pixels
+        return round(v * k)
+    c = paper(u(W), u(H), paper_rgb, rng, texture, k)
+    y = body_text(c, rng, u(90), u(110), u(W - 180), title=title, size=u(19))
+    small_digits(c, u(90), y + u(10), k)
+    signature(c, u(600), y + u(120), k=k)
+    round_stamp(c, rng, u(230), y + u(150), k=k)
+    seal(c, u(800), y + u(300), k=k)
     return c
 
 
-def deed_white(rng):
-    return finish(full_document(rng, (247, 246, 242), "DEED OF SALE"), rng)
+def deed_white(rng, k=1):
+    return finish(full_document(rng, (247, 246, 242), "DEED OF SALE", k=k), rng)
 
 
-def certificate_cream(rng):
-    return finish(full_document(rng, (240, 229, 203), "CERTIFICATE", texture=5.0), rng, noise=3.0)
+def certificate_cream(rng, k=1):
+    return finish(full_document(rng, (240, 229, 203), "CERTIFICATE", texture=5.0, k=k), rng, noise=3.0)
 
 
-def stamp_paper(rng):
-    c = paper(W, H, (216, 233, 210), rng, 4.0)
-    guilloche_band(c, 30, 330)
-    m, d = mask(W, H)
+def stamp_paper(rng, k=1):
+    def u(v):                                                  # 120 dpi units -> pixels
+        return round(v * k)
+    c = paper(u(W), u(H), (216, 233, 210), rng, 4.0, k)
+    guilloche_band(c, u(30), u(330), k=k)
+    m, d = mask(u(W), u(H))
     for text, y, size in (("NON-JUDICIAL", 90, 46), ("ONE HUNDRED", 200, 40)):
-        f = font(size)
-        d.text(((W - d.textlength(text, font=f)) / 2, y), text, fill=255, font=f)
+        f = font(u(size))
+        d.text(((u(W) - d.textlength(text, font=f)) / 2, u(y)), text, fill=255, font=f)
     ink(c, as_float(m), (180, 40, 52), 0.9)
-    y = body_text(c, rng, 90, 420, W - 180, title="AGREEMENT", paragraphs=1)
-    small_digits(c, 90, y + 10)
-    signature(c, 580, y + 110)
-    round_stamp(c, rng, 240, y + 140)
+    y = body_text(c, rng, u(90), u(420), u(W - 180), title="AGREEMENT", size=u(19), paragraphs=1)
+    small_digits(c, u(90), y + u(10), k)
+    signature(c, u(580), y + u(110), k=k)
+    round_stamp(c, rng, u(240), y + u(140), k=k)
     return finish(c, rng, noise=3.0)
 
 

@@ -1,4 +1,4 @@
-# Contributing to MRC Scan Compressor
+# Contributing to MRC Scanned Document Image Compressor
 
 Thanks for helping. This page explains how changes get into the project. For how
 to build and test the code, see [Contributing in the README](README.md#contributing).
